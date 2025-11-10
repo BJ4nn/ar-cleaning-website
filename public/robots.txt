@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+# Disallow admin pages if any exist
+Disallow: /admin/
+Disallow: /private/
+
+# Allow important pages
+Allow: /reklamacny-poriadok
+Allow: /ochrana-osobnych-udajov
+Allow: /vseobecne-obchodne-podmienky
+
+# Sitemap location
+Sitemap: https://arcleaning.sk/sitemap.xml
+
+# Crawl delay (optional)
+Crawl-delay: 1

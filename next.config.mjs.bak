@@ -1,0 +1,8 @@
+console.log("Loading Next config");
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  distDir: "dist-next",
+};
+
+export default nextConfig;
