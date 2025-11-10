@@ -10,6 +10,7 @@ export const metadata = createLegalMetadata({
   description,
   keywords,
   path,
+  index: false,
 });
 
 export default function VseobecneObchodnePodmienkyPage() {

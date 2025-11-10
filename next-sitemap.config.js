@@ -65,7 +65,7 @@ const config = {
   changefreq: "monthly",
   priority: 0.3,
   autoLastmod: false,
-  exclude: ["/dakujeme", "/rezervacia"],
+  exclude: ["/dakujeme", "/rezervacia", ...LEGAL_ROUTES],
   transform: async (_config, path) => {
     if (path === "/") {
       return {
