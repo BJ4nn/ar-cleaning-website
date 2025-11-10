@@ -1,3 +1,6 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -10,6 +13,8 @@ import {
 import { deliveryOptions, services } from "@/src/data/services";
 import useCart from "@/src/hooks/useCart";
 import { formatCartNotes } from "@/src/utils/cartNotes";
+
+const NOTES_STORAGE_KEY = "ar-cleaning:lastCartNotes";
 
 type CartItem = {
   id: number;
@@ -60,6 +65,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const cartApi = useCart(services) as UseCartReturn;
+  const router = useRouter();
   const {
     cart,
     addToCart,
@@ -80,18 +86,42 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
 
-  const formatCartForNotes = useCallback(
-    () => formatCartNotes(cart, deliveryOptions, selectedDelivery),
-    [cart, selectedDelivery],
-  );
+  const formatCartForNotes = useCallback(() => {
+    if (cart.length === 0) {
+      if (typeof window === "undefined") {
+        return "";
+      }
+      try {
+        return window.sessionStorage.getItem(NOTES_STORAGE_KEY) ?? "";
+      } catch {
+        return "";
+      }
+    }
+    const notes = formatCartNotes(cart, deliveryOptions, selectedDelivery);
+    if (typeof window !== "undefined" && notes) {
+      try {
+        window.sessionStorage.setItem(NOTES_STORAGE_KEY, notes);
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+    return notes;
+  }, [cart, selectedDelivery]);
 
   const goToReservation = useCallback(() => {
     setIsCartOpen(false);
-    if (typeof window === "undefined") {
-      return;
+    if (cart.length > 0) {
+      const notes = formatCartNotes(cart, deliveryOptions, selectedDelivery);
+      if (typeof window !== "undefined") {
+        try {
+          window.sessionStorage.setItem(NOTES_STORAGE_KEY, notes);
+        } catch {
+          // ignore storage quota errors
+        }
+      }
     }
-    window.location.assign("/rezervacia");
-  }, []);
+    router.push("/rezervacia");
+  }, [cart, router, selectedDelivery]);
 
   const value = useMemo<CartContextValue>(
     () => ({
